@@ -1,0 +1,32 @@
+-- Query tuning and indexing patterns
+
+-- 1. Non-SARGable filter (avoids index seek due to YEAR() function on column)
+-- Slow pattern:
+-- SELECT OrderId, CustomerId, TotalAmount
+-- FROM Orders
+-- WHERE YEAR(OrderDate) = 2025 AND Status = 'Completed';
+
+-- SARGable range filter:
+SELECT OrderId, CustomerId, TotalAmount
+FROM Orders
+WHERE OrderDate >= '2025-01-01T00:00:00'
+  AND OrderDate <  '2026-01-01T00:00:00'
+  AND Status = 'Completed';
+
+-- 2. Composite index supporting Status + OrderDate filtering and covering TotalAmount
+CREATE INDEX IX_Orders_Status_OrderDate_Includes
+ON Orders (Status, OrderDate)
+INCLUDE (TotalAmount, CustomerId);
+
+-- 3. Index on foreign key / lookup column to speed up SKU aggregation
+CREATE INDEX IX_OrderItems_SkuCode
+ON OrderItems (SkuCode)
+INCLUDE (Quantity, UnitPrice);
+
+-- 4. Aggregating item revenue without SELECT *
+SELECT
+    SkuCode,
+    SUM(Quantity) AS TotalQuantity,
+    SUM(CAST(Quantity AS DECIMAL(12, 2)) * UnitPrice) AS GrossRevenue
+FROM OrderItems
+GROUP BY SkuCode;

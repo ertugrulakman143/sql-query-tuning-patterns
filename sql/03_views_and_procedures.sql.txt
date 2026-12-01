@@ -1,0 +1,35 @@
+-- Reusable view and parameterized stored procedure example
+
+CREATE VIEW vw_CustomerOrderSummary AS
+SELECT
+    c.CustomerId,
+    c.FullName,
+    c.City,
+    COUNT(o.OrderId) AS OrderCount,
+    COALESCE(SUM(CASE WHEN o.Status = 'Completed' THEN o.TotalAmount ELSE 0 END), 0) AS CompletedSpend
+FROM Customers c
+LEFT JOIN Orders o ON o.CustomerId = c.CustomerId
+GROUP BY c.CustomerId, c.FullName, c.City;
+GO
+
+CREATE PROCEDURE usp_GetOrdersByStatusAndDate
+    @Status VARCHAR(30),
+    @StartDate DATETIME,
+    @EndDate DATETIME
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        OrderId,
+        CustomerId,
+        OrderDate,
+        Status,
+        TotalAmount
+    FROM Orders
+    WHERE Status = @Status
+      AND OrderDate >= @StartDate
+      AND OrderDate <  @EndDate
+    ORDER BY OrderDate DESC;
+END;
+GO

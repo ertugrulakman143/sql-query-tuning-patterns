@@ -1,0 +1,44 @@
+-- Synthetic schema and sample records for query tuning demonstrations
+
+CREATE TABLE Customers (
+    CustomerId INT PRIMARY KEY,
+    FullName VARCHAR(100) NOT NULL,
+    City VARCHAR(60) NOT NULL,
+    CreatedAt DATETIME NOT NULL
+);
+
+CREATE TABLE Orders (
+    OrderId INT PRIMARY KEY,
+    CustomerId INT NOT NULL,
+    OrderDate DATETIME NOT NULL,
+    Status VARCHAR(30) NOT NULL,
+    TotalAmount DECIMAL(12, 2) NOT NULL,
+    CONSTRAINT FK_Orders_Customers FOREIGN KEY (CustomerId) REFERENCES Customers(CustomerId)
+);
+
+CREATE TABLE OrderItems (
+    OrderItemId INT PRIMARY KEY,
+    OrderId INT NOT NULL,
+    SkuCode VARCHAR(40) NOT NULL,
+    Quantity INT NOT NULL,
+    UnitPrice DECIMAL(12, 2) NOT NULL,
+    CONSTRAINT FK_OrderItems_Orders FOREIGN KEY (OrderId) REFERENCES Orders(OrderId)
+);
+
+INSERT INTO Customers (CustomerId, FullName, City, CreatedAt) VALUES
+(1, 'Sample Customer One', 'Istanbul', '2025-01-10 10:00:00'),
+(2, 'Sample Customer Two', 'Ankara', '2025-02-15 14:30:00'),
+(3, 'Sample Customer Three', 'Izmir', '2025-03-20 09:15:00');
+
+INSERT INTO Orders (OrderId, CustomerId, OrderDate, Status, TotalAmount) VALUES
+(101, 1, '2025-05-01 11:20:00', 'Completed', 1250.00),
+(102, 1, '2025-05-12 16:05:00', 'Pending', 450.00),
+(103, 2, '2025-06-03 13:45:00', 'Completed', 2300.50),
+(104, 3, '2025-06-18 18:10:00', 'Cancelled', 800.00);
+
+INSERT INTO OrderItems (OrderItemId, OrderId, SkuCode, Quantity, UnitPrice) VALUES
+(1, 101, 'SKU-A100', 1, 1250.00),
+(2, 102, 'SKU-B200', 3, 150.00),
+(3, 103, 'SKU-A100', 1, 1250.00),
+(4, 103, 'SKU-C300', 2, 525.25),
+(5, 104, 'SKU-D400', 1, 800.00);
